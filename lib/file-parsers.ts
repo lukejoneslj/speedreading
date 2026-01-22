@@ -50,24 +50,36 @@ export async function parseEpubFile(file: File): Promise<string> {
 }
 
 /**
- * Send file to server for PDF parsing
+ * Parse PDF file (client-side using pdfjs-dist)
  */
 export async function parsePdfFile(file: File): Promise<string> {
   try {
-    const formData = new FormData();
-    formData.append('file', file);
+    // Dynamically import pdfjs-dist
+    const pdfjsLib = await import('pdfjs-dist');
     
-    const response = await fetch('/api/parse-pdf', {
-      method: 'POST',
-      body: formData,
-    });
+    // Set worker source
+    pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.js`;
     
-    if (!response.ok) {
-      throw new Error('Failed to parse PDF');
+    // Convert file to array buffer
+    const arrayBuffer = await file.arrayBuffer();
+    
+    // Load PDF document
+    const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
+    const pdf = await loadingTask.promise;
+    
+    let fullText = '';
+    
+    // Extract text from each page
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const textContent = await page.getTextContent();
+      const pageText = textContent.items
+        .map((item) => ('str' in item ? item.str : ''))
+        .join(' ');
+      fullText += pageText + '\n\n';
     }
     
-    const data = await response.json();
-    return data.text;
+    return fullText.trim();
   } catch (error) {
     console.error('Error parsing PDF:', error);
     throw new Error('Failed to parse PDF file');
@@ -75,24 +87,20 @@ export async function parsePdfFile(file: File): Promise<string> {
 }
 
 /**
- * Send file to server for DOCX parsing
+ * Parse DOCX file (client-side using mammoth)
  */
 export async function parseDocxFile(file: File): Promise<string> {
   try {
-    const formData = new FormData();
-    formData.append('file', file);
+    // Dynamically import mammoth
+    const mammoth = await import('mammoth');
     
-    const response = await fetch('/api/parse-docx', {
-      method: 'POST',
-      body: formData,
-    });
+    // Convert file to array buffer
+    const arrayBuffer = await file.arrayBuffer();
     
-    if (!response.ok) {
-      throw new Error('Failed to parse DOCX');
-    }
+    // Extract text from DOCX
+    const result = await mammoth.extractRawText({ arrayBuffer });
     
-    const data = await response.json();
-    return data.text;
+    return result.value;
   } catch (error) {
     console.error('Error parsing DOCX:', error);
     throw new Error('Failed to parse DOCX file');

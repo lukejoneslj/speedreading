@@ -1,6 +1,5 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState, useRef } from "react";
 import { Word } from "@/lib/text-processor";
 
@@ -96,38 +95,31 @@ export function RSVPReader({
         </div>
       </div>
 
-      {/* Word display with animation */}
+      {/* Word display */}
       <div className="relative z-10 flex items-center justify-center">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={currentIndex}
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.8 }}
-            transition={{ duration: 0.05 }}
-            className="flex items-center justify-center"
-            style={{
-              fontSize: getFontSize(),
-              fontWeight: displayWord.isHeader ? 700 : 500,
-            }}
-          >
-            {/* Position word so ORP is centered */}
-            <div className="flex items-center justify-center relative">
-              <span className="text-foreground select-none">
-                {beforeORP}
-              </span>
-              <span 
-                className="text-[hsl(var(--focal))] select-none font-bold"
-                style={{ fontWeight: 700 }}
-              >
-                {orpLetter}
-              </span>
-              <span className="text-foreground select-none">
-                {afterORP}
-              </span>
-            </div>
-          </motion.div>
-        </AnimatePresence>
+        <div
+          className="flex items-center justify-center"
+          style={{
+            fontSize: getFontSize(),
+            fontWeight: displayWord.isHeader ? 700 : 500,
+          }}
+        >
+          {/* Position word so ORP is centered */}
+          <div className="flex items-center justify-center relative">
+            <span className="text-foreground select-none">
+              {beforeORP}
+            </span>
+            <span 
+              className="text-[hsl(var(--focal))] select-none font-bold"
+              style={{ fontWeight: 700 }}
+            >
+              {orpLetter}
+            </span>
+            <span className="text-foreground select-none">
+              {afterORP}
+            </span>
+          </div>
+        </div>
       </div>
 
       {/* Word counter overlay */}
